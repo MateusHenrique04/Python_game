@@ -50,6 +50,29 @@ class TestValidador(unittest.TestCase):
         res = validar(self.ex_saida, "  [3, 2, 1]\n")
         self.assertTrue(res.correto)
 
+    def test_saida_lista_dict_tupla_sem_espacos(self) -> None:
+        self.assertTrue(validar(self.ex_saida, "[3,2,1]").correto)
+        self.assertTrue(validar(self.ex_saida, "[ 3 , 2 , 1 ]").correto)
+        ex_dict = Exercicio(
+            id="py-d",
+            tipo="saida",
+            enunciado="?",
+            codigo_inicial="",
+            dificuldade=700,
+            resposta_esperada="{'a': 1, 'b': 2}",
+        )
+        self.assertTrue(validar(ex_dict, "{'a':1,'b':2}").correto)
+        self.assertFalse(validar(ex_dict, "{'a':2,'b':1}").correto)
+        ex_bool = Exercicio(
+            id="py-b",
+            tipo="saida",
+            enunciado="?",
+            codigo_inicial="",
+            dificuldade=700,
+            resposta_esperada="True",
+        )
+        self.assertFalse(validar(ex_bool, "1").correto)
+
     def test_saida_incorreta(self) -> None:
         res = validar(self.ex_saida, "[1, 2, 3]")
         self.assertFalse(res.correto)

@@ -1,5 +1,6 @@
 """Validação de respostas. Sem Qt e sem SQL."""
 
+import ast
 import json
 import subprocess
 import sys
@@ -153,11 +154,30 @@ print(json.dumps({{"ok": ok, "msg": msg, "detalhes": detalhes}}))
     return ResultadoValidacao(dados["ok"], dados["msg"], tuple(dados["detalhes"]))
 
 
+def _saida_equivalente(obtido: str, esperado: str) -> bool:
+    """Compara saída exata e, para literais Python (list/tuple/dict/set), ignora espaços extras."""
+    if obtido == esperado:
+        return True
+    try:
+        val_obtido = ast.literal_eval(obtido)
+        val_esperado = ast.literal_eval(esperado)
+    except (ValueError, SyntaxError):
+        return False
+    return type(val_obtido) is type(val_esperado) and val_obtido == val_esperado
+
+
 def validar(
     exercicio: Exercicio, resposta: str, timeout_s: float = 2.0
 ) -> ResultadoValidacao:
     """Valida a resposta do aluno conforme o tipo do exercício."""
-    if exercicio.tipo in ("saida", "multipla_escolha"):
+    if exercicio.tipo == "saida":
+        esperado = exercicio.resposta_esperada.strip()
+        obtido = resposta.strip()
+        if _saida_equivalente(obtido, esperado):
+            return ResultadoValidacao(True, "Correto!")
+        return ResultadoValidacao(False, f"Resposta incorreta. Você informou: {obtido!r}")
+
+    if exercicio.tipo == "multipla_escolha":
         esperado = exercicio.resposta_esperada.strip()
         obtido = resposta.strip()
         if obtido == esperado:
