@@ -1,7 +1,10 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from treino_python.modelos import CasoTeste, Exercicio
-from treino_python.validador import validar
+from treino_python.validador import executar_payload_teste, validar
 
 
 class TestValidador(unittest.TestCase):
@@ -87,6 +90,27 @@ class TestValidador(unittest.TestCase):
         codigo = "def soma(a, b):\n    return a + b\n"
         res = validar(self.ex_bug, codigo)
         self.assertTrue(res.correto)
+
+    def test_dobro_com_variavel_e_payload_frozen(self) -> None:
+        codigo = "def dobro(n):\n    n = n * 2\n    return n\n"
+        self.assertTrue(validar(self.ex_codigo, codigo).correto)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            arq_in = Path(tmp) / "in.json"
+            arq_out = Path(tmp) / "out.json"
+            arq_in.write_text(
+                json.dumps(
+                    {
+                        "codigo": codigo,
+                        "testes": [["dobro(2)", "4"], ["dobro(-3)", "-6"]],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            executar_payload_teste(arq_in, arq_out)
+            dados = json.loads(arq_out.read_text(encoding="utf-8"))
+            self.assertTrue(dados["ok"])
+            self.assertEqual(len(dados["detalhes"]), 2)
 
     def test_tipo_nao_suportado(self) -> None:
         ex_invalido = Exercicio(

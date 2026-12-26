@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QApplication
 from treino_python.banco import Banco
 from treino_python.importador import importar_para_banco
 from treino_python.janela import JanelaPrincipal
+from treino_python.validador import FLAG_EXECUTAR_TESTE, executar_payload_teste
 
 
 def _obter_caminhos() -> tuple[Path, Path]:
@@ -25,6 +26,11 @@ def _obter_caminhos() -> tuple[Path, Path]:
 
 
 def main() -> int:
+    # Quando o .exe é invocado como subprocesso para validar código com isolamento.
+    if len(sys.argv) == 4 and sys.argv[1] == FLAG_EXECUTAR_TESTE:
+        executar_payload_teste(sys.argv[2], sys.argv[3])
+        return 0
+
     app = QApplication(sys.argv)
     app.setApplicationName("Treino Python")
 
