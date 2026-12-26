@@ -1,0 +1,22 @@
+# Ambientes virtuais e caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+
+# Banco de dados local (progresso do usuário)
+dados/*.db
+dados/*.db-wal
+dados/*.db-shm
+
+# Arquivos temporários de build do PyInstaller
+build/
+*.spec
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

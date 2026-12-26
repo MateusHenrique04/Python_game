@@ -1,0 +1,42 @@
+"""Ponto de entrada do aplicativo Treino Python."""
+
+import sys
+from pathlib import Path
+
+from PySide6.QtWidgets import QApplication
+
+from treino_python.banco import Banco
+from treino_python.importador import importar_para_banco
+from treino_python.janela import JanelaPrincipal
+
+
+def _obter_caminhos() -> tuple[Path, Path]:
+    """Retorna (caminho_banco, caminho_exemplo) funcionando em dev e no .exe (PyInstaller)."""
+    if getattr(sys, "frozen", False):
+        raiz_recursos = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+        raiz_dados = Path(sys.executable).resolve().parent
+    else:
+        raiz_recursos = Path(__file__).resolve().parent
+        raiz_dados = raiz_recursos
+    return (
+        raiz_dados / "dados" / "treino_python.db",
+        raiz_recursos / "dados" / "exemplo_exercicios.jsonl",
+    )
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setApplicationName("Treino Python")
+
+    caminho_banco, caminho_exemplo = _obter_caminhos()
+
+    with Banco(caminho_banco) as banco:
+        if caminho_exemplo.exists():
+            importar_para_banco(banco, caminho_exemplo)
+        janela = JanelaPrincipal(banco)
+        janela.show()
+        return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
